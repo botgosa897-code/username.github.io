@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discord Clone</title>
+    <style>
+        :root {
+            --bg-primary: #36393f;
+            --bg-secondary: #2f3136;
+            --bg-tertiary: #202225;
+            --bg-accent: #40444b;
+            --text-normal: #dcddde;
+            --text-muted: #72767d;
+            --brand-color: #5865f2;
+            --online: #3ba55c;
+            --idle: #faa81a;
+            --dnd: #ed4245;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Whitney', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-normal);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Страница авторизации */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .auth-form {
+            background-color: var(--bg-secondary);
+            padding: 32px;
+            border-radius: 8px;
+            width: 480px;
+            box-shadow: 0 2px 10px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        .auth-form h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .auth-form input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 3px;
+            border: 1px solid rgba(0, 0, 0, 0.3);
+            background-color: var(--bg-accent);
+            color: var(--text-normal);
+        }
+
+        .auth-form button {
+            width: 100%;
+            padding: 10px;
+            background-color: var(--brand-color);
+            border: none;
+            border-radius: 3px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .auth-switch {
+            text-align: center;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .auth-switch:hover {
+            text-decoration: underline;
+        }
+
+        /* Основной интерфейс */
+        .app-container {
+            display: none;
+            height: 100vh;
+        }
+
+        .main-ui {
+            display: flex;
+            height: 100%;
+        }
+
+        /* Боковая панель серверов */
+        .servers-sidebar {
+            width: 72px;
+            background-color: var(--bg-tertiary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px 0;
+            overflow-y: auto;
+        }
+
+        .server-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background-color: var(--bg-accent);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: border-radius 0.2s;
+            position: relative;
+        }
+
+        .server-icon:hover {
+            border-radius: 16px;
+            background-color: var(--brand-color);
+        }
+
+        .server-icon.active {
+            border-radius: 16px;
+            background-color: var(--brand-color);
+        }
+
+        .server-separator {
+            width: 32px;
+            height: 2px;
+            background-color: #36393f;
+            margin: 8px 0;
+        }
+
+        /* Панель друзей и каналов */
+        .channels-sidebar {
+            width: 240px;
+            background-color: var(--bg-secondary);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .server-header {
+            padding: 16px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+            font-weight: bold;
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            background-color: var(--bg-tertiary);
+            border-top: 1px solid rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: var(--brand-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 8px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .user-details {
+            flex-grow: 1;
+        }
+
+        .username {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .user-id {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .settings-icon {
+            color: var(--text-muted);
+            padding: 4px;
+        }
+
+        .channels-container {
+            padding: 16px 8px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .category {
+            margin-bottom: 16px;
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            padding: 4px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            justify-content: space-between;
+        }
+
+        .add-friend-btn, .create-group-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .channel {
+            display: flex;
+            align-items: center;
+            padding: 6px 8px;
+            margin: 2px 0;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .channel:hover {
+            background-color: rgba(79, 84, 92, 0.16);
+            color: var(--text-normal);
+        }
+
+        .channel.active {
+            background-color: rgba(79, 84, 92, 0.32);
+            color: var(--text-normal);
+        }
+
+        .channel.hashtag {
+            margin-right: 6px;
+            font-size: 16px;
+        }
+
+        .no-friends {
+            padding: 10px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Основная область чата */
+        .chat-area {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 16px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .chat-header-icon {
+            margin-right: 8px;
+            color: var(--text-muted);
+        }
+
+        .chat-header-title {
+            font-weight: bold;
+        }
+
+        .chat-header-topic {
+            margin-left: 8px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .call-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .call-btn {
+            background: var(--bg-accent);
+            border: none;
+            border-radius: 4px;
+            padding: 6px 12px;
+            color: var(--text-normal);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .call-btn:hover {
+            background: var(--brand-color);
+        }
+
+        .call-btn.active {
+            background-color: #f04747;
+        }
+
+        .messages-container {
+            flex-grow: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message {
+            display: flex;
+            padding: 8px 0;
+            position: relative;
+        }
+
+        .message:hover {
+            background-color: rgba(4, 4, 5, 0.07);
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 16px;
+            background-color: #5865f2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+
+        .message-content {
+            flex-grow: 1;
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .username {
+            font-weight: 500;
+            margin-right: 8px;
+        }
+
+        .timestamp {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .message-text {
+            line-height: 1.4;
+        }
+
+        /* Панель ввода сообщения */
+        .message-input-container {
+            padding: 16px;
+            background-color: var(--bg-secondary);
+        }
+
+        .message-input {
+            width: 100%;
+            background-color: var(--bg-accent);
+            border: none;
+            border-radius: 8px;
+            padding: 12px;
+            color: var(--text-normal);
+            font-size: 14px;
+            resize: none;
+            outline: none;
+        }
+
+        /* Панель участников */
+        .members-sidebar {
+            width: 240px;
+            background-color: var(--bg-secondary);
+            padding: 16px 8px;
+            overflow-y: auto;
+        }
+
+        .members-header {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            padding: 0 8px;
+        }
+
+        .member {
+            display: flex;
+            align-items: center;
+            padding: 6px 8px;
+            margin: 2px 0;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .member:hover {
+            background-color: rgba(79, 84, 92, 0.16);
+        }
+
+        .member-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            margin-right: 12px;
+            background-color: #ed4245;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 14px;
+        }
+
+        .member-name {
+            font-size: 14px;
+            color: var(--text-normal);
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-left: auto;
+        }
+
+        .online {
+            background-color: var(--online);
+        }
+
+        .idle {
+            background-color: var(--idle);
+        }
+
+        .dnd {
+            background-color: var(--dnd);
+        }
+
+        /* Модальные окна */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 8px;
+            width: 400px;
+            max-width: 90%;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .id-display {
+            background-color: var(--bg-accent);
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .copy-id-btn {
+            background: var(--brand-color);
+            border: none;
+            border-radius: 3px;
+            padding: 5px 10px;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* Видео контейнер */
+        .video-container {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 300px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            z-index: 100;
+        }
+
+        .video-header {
+            padding: 10px;
+            background: var(--bg-secondary);
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .video-content {
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        video {
+            width: 100%;
+            border-radius: 4px;
+        }
+
+        /* Уведомления */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--online);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 4px;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        /* Адаптивность */
+        @media (max-width: 1200px) {
+            .members-sidebar {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .channels-sidebar {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Страница авторизации -->
+    <div class="auth-container" id="auth-container">
+        <div class="auth-form">
+            <h2>Войдите в свой аккаунт</h2>
+            <div id="login-form">
+                <input type="text" id="login-username" placeholder="Имя пользователя">
+                <input type="password" id="login-password" placeholder="Пароль">
+                <button id="login-btn">Войти</button>
+                <div class="auth-switch" id="show-register">Нужен аккаунт? Зарегистрируйтесь</div>
+            </div>
+            <div id="register-form" style="display: none;">
+                <input type="text" id="register-username" placeholder="Имя пользователя">
+                <input type="password" id="register-password" placeholder="Пароль">
+                <input type="password" id="register-confirm" placeholder="Подтвердите пароль">
+                <button id="register-btn">Зарегистрироваться</button>
+                <div class="auth-switch" id="show-login">Уже есть аккаунт? Войдите</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Основной интерфейс -->
+    <div class="app-container" id="app-container">
+        <div class="main-ui">
+            <!-- Боковая панель серверов -->
+            <div class="servers-sidebar">
+                <div class="server-icon active">
+                    <span>DM</span>
+                </div>
+                <div class="server-icon">
+                    <span>G</span>
+                </div>
+                <div class="server-separator"></div>
+                <div class="server-icon">
+                    <span>+</span>
+                </div>
+            </div>
+
+            <!-- Панель друзей и каналов -->
+            <div class="channels-sidebar">
+                <div class="server-header">
+                    <span>Личные сообщения</span>
+                </div>
+                <div class="channels-container" id="friends-container">
+                    <!-- Динамически заполняется друзьями -->
+                </div>
+                
+                <!-- Панель пользователя -->
+                <div class="user-info" id="user-info">
+                    <div class="user-avatar" id="user-avatar">Я</div>
+                    <div class="user-details">
+                        <div class="username" id="user-display-name">Пользователь</div>
+                        <div class="user-id" id="user-id-display">#0000</div>
+                    </div>
+                    <div class="settings-icon">⚙️</div>
+                </div>
+            </div>
+
+            <!-- Основная область чата -->
+            <div class="chat-area">
+                <div class="chat-header">
+                    <div class="chat-header-left">
+                        <span class="chat-header-icon">💬</span>
+                        <span class="chat-header-title" id="chat-title">Выберите чат</span>
+                        <span class="chat-header-topic" id="chat-subtitle">Начните общение</span>
+                    </div>
+                    <div class="call-controls" id="call-controls" style="display: none;">
+                        <button class="call-btn" id="voice-call-btn">
+                            <span>🔊</span> Голосовой звонок
+                        </button>
+                        <button class="call-btn" id="video-call-btn">
+                            <span>📹</span> Видеозвонок
+                        </button>
+                    </div>
+                </div>
+                <div class="messages-container" id="messages-container">
+                    <div class="no-chat-selected">
+                        <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+                            <h3>Выберите чат для начала общения</h3>
+                            <p>Личные сообщения с друзьями и участниками сервера</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="message-input-container" id="message-input-container" style="display: none;">
+                    <textarea class="message-input" placeholder="Написать сообщение..." id="message-input"></textarea>
+                </div>
+            </div>
+
+            <!-- Панель участников -->
+            <div class="members-sidebar" id="members-sidebar" style="display: none;">
+                <div class="members-header">УЧАСТНИКИ — <span id="members-count">0</span></div>
+                <div id="members-list">
+                    <!-- Динамически заполняется участниками -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальные окна -->
+    <div class="modal" id="add-friend-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Добавить друга</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <p>Введите ID пользователя, чтобы отправить запрос в друзья</p>
+            <input type="text" id="friend-id-input" placeholder="ID пользователя">
+            <button id="send-friend-request" style="margin-top: 10px; width: 100%;">Отправить запрос</button>
+        </div>
+    </div>
+
+    <div class="modal" id="create-group-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Создать группу</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <input type="text" id="group-name-input" placeholder="Название группы">
+            <div id="friends-list" style="margin: 10px 0; max-height: 200px; overflow-y: auto;">
+                <!-- Список друзей для добавления в группу -->
+            </div>
+            <button id="create-group-btn" style="width: 100%;">Создать группу</button>
+        </div>
+    </div>
+
+    <div class="modal" id="view-id-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Ваш ID пользователя</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <p>Это ваш уникальный идентификатор. Другие пользователи могут использовать его, чтобы добавить вас в друзья.</p>
+            <div class="id-display">
+                <span id="user-id-full">user-12345</span>
+                <button class="copy-id-btn" id="copy-id-btn">Копировать</button>
+            </div>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 10px;">
+                Чтобы посмотреть свой ID в любое время, нажмите на панель пользователя в левом нижнем углу.
+            </p>
+        </div>
+    </div>
+
+    <!-- Контейнер для видео -->
+    <div class="video-container" id="video-container">
+        <div class="video-header">
+            <span>Видеозвонок</span>
+            <button id="end-call-btn">Завершить</button>
+        </div>
+        <div class="video-content">
+            <video id="local-video" autoplay muted></video>
+            <video id="remote-video" autoplay></video>
+        </div>
+    </div>
+
+    <script>
+        // Имитация базы данных через localStorage
+        class DiscordDatabase {
+            constructor() {
+                this.initDatabase();
+            }
+
+            initDatabase() {
+                // Инициализация базы данных если её нет
+                if (!localStorage.getItem('discord_users')) {
+                    localStorage.setItem('discord_users', JSON.stringify({}));
+                }
+                if (!localStorage.getItem('discord_friends')) {
+                    localStorage.setItem('discord_friends', JSON.stringify({}));
+                }
+                if (!localStorage.getItem('discord_groups')) {
+                    localStorage.setItem('discord_groups', JSON.stringify({}));
+                }
+                if (!localStorage.getItem('discord_messages')) {
+                    localStorage.setItem('discord_messages', JSON.stringify({}));
+                }
+                if (!localStorage.getItem('discord_friend_requests')) {
+                    localStorage.setItem('discord_friend_requests', JSON.stringify({}));
+                }
+            }
+
+            // Работа с пользователями
+            getUsers() {
+                return JSON.parse(localStorage.getItem('discord_users')) || {};
+            }
+
+            saveUser(user) {
+                const users = this.getUsers();
+                users[user.id] = user;
+                localStorage.setItem('discord_users', JSON.stringify(users));
+                return user;
+            }
+
+            getUserById(id) {
+                const users = this.getUsers();
+                return users[id];
+            }
+
+            getUserByUsername(username) {
+                const users = this.getUsers();
+                return Object.values(users).find(user => user.username === username);
+            }
+
+            // Работа с друзьями
+            getFriends(userId) {
+                const friends = JSON.parse(localStorage.getItem('discord_friends')) || {};
+                return friends[userId] || [];
+            }
+
+            addFriend(userId, friendId) {
+                const friends = JSON.parse(localStorage.getItem('discord_friends')) || {};
+                if (!friends[userId]) friends[userId] = [];
+                if (!friends[friendId]) friends[friendId] = [];
+                
+                if (!friends[userId].includes(friendId)) {
+                    friends[userId].push(friendId);
+                }
+                if (!friends[friendId].includes(userId)) {
+                    friends[friendId].push(userId);
+                }
+                
+                localStorage.setItem('discord_friends', JSON.stringify(friends));
+            }
+
+            // Работа с группами
+            getGroups(userId) {
+                const groups = JSON.parse(localStorage.getItem('discord_groups')) || {};
+                return groups[userId] || [];
+            }
+
+            createGroup(userId, group) {
+                const groups = JSON.parse(localStorage.getItem('discord_groups')) || {};
+                if (!groups[userId]) groups[userId] = [];
+                groups[userId].push(group);
+                
+                // Добавляем группу всем участникам
+                group.members.forEach(memberId => {
+                    if (memberId !== userId && !groups[memberId]) {
+                        groups[memberId] = [];
+                    }
+                    if (memberId !== userId && !groups[memberId].some(g => g.id === group.id)) {
+                        groups[memberId].push(group);
+                    }
+                });
+                
+                localStorage.setItem('discord_groups', JSON.stringify(groups));
+                return group;
+            }
+
+            // Работа с сообщениями
+            getMessages(chatId) {
+                const messages = JSON.parse(localStorage.getItem('discord_messages')) || {};
+                return messages[chatId] || [];
+            }
+
+            saveMessage(chatId, message) {
+                const messages = JSON.parse(localStorage.getItem('discord_messages')) || {};
+                if (!messages[chatId]) messages[chatId] = [];
+                messages[chatId].push(message);
+                localStorage.setItem('discord_messages', JSON.stringify(messages));
+                return message;
+            }
+
+            // Работа с запросами в друзья
+            getFriendRequests(userId) {
+                const requests = JSON.parse(localStorage.getItem('discord_friend_requests')) || {};
+                return requests[userId] || [];
+            }
+
+            sendFriendRequest(fromUserId, toUserId) {
+                const requests = JSON.parse(localStorage.getItem('discord_friend_requests')) || {};
+                if (!requests[toUserId]) requests[toUserId] = [];
+                
+                if (!requests[toUserId].includes(fromUserId)) {
+                    requests[toUserId].push(fromUserId);
+                    localStorage.setItem('discord_friend_requests', JSON.stringify(requests));
+                    return true;
+                }
+                return false;
+            }
+        }
+
+        // Основной класс приложения
+        class DiscordApp {
+            constructor() {
+                this.db = new DiscordDatabase();
+                this.currentUser = null;
+                this.currentChat = null;
+                this.localStream = null;
+                this.remoteStream = null;
+                
+                this.initEventListeners();
+                this.checkAuthStatus();
+            }
+
+            initEventListeners() {
+                // Авторизация
+                document.getElementById('show-register').addEventListener('click', () => this.showRegister());
+                document.getElementById('show-login').addEventListener('click', () => this.showLogin());
+                document.getElementById('login-btn').addEventListener('click', () => this.login());
+                document.getElementById('register-btn').addEventListener('click', () => this.register());
+
+                // Модальные окна
+                document.querySelectorAll('.close-modal').forEach(btn => {
+                    btn.addEventListener('click', () => this.closeModals());
+                });
+
+                // Друзья и группы
+                document.getElementById('send-friend-request').addEventListener('click', () => this.sendFriendRequest());
+                document.getElementById('create-group-btn').addEventListener('click', () => this.createGroup());
+
+                // Сообщения
+                document.getElementById('message-input').addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.sendMessage();
+                    }
+                });
+
+                // Звонки
+                document.getElementById('voice-call-btn').addEventListener('click', () => this.startVoiceCall());
+                document.getElementById('video-call-btn').addEventListener('click', () => this.startVideoCall());
+                document.getElementById('end-call-btn').addEventListener('click', () => this.endCall());
+
+                // Пользователь
+                document.getElementById('user-info').addEventListener('click', () => this.showUserID());
+                document.getElementById('copy-id-btn').addEventListener('click', () => this.copyUserID());
+
+                // Обновление интерфейса каждую секунду для симуляции реального времени
+                setInterval(() => this.updateInterface(), 1000);
+            }
+
+            checkAuthStatus() {
+                const savedUser = localStorage.getItem('current_discord_user');
+                if (savedUser) {
+                    this.currentUser = JSON.parse(savedUser);
+                    this.showApp();
+                }
+            }
+
+            showRegister() {
+                document.getElementById('login-form').style.display = 'none';
+                document.getElementById('register-form').style.display = 'block';
+            }
+
+            showLogin() {
+                document.getElementById('register-form').style.display = 'none';
+                document.getElementById('login-form').style.display = 'block';
+            }
+
+            login() {
+                const username = document.getElementById('login-username').value;
+                const password = document.getElementById('login-password').value;
+
+                if (!username || !password) {
+                    this.showNotification('Заполните все поля', 'error');
+                    return;
+                }
+
+                const user = this.db.getUserByUsername(username);
+                if (user && user.password === password) {
+                    this.currentUser = user;
+                    localStorage.setItem('current_discord_user', JSON.stringify(user));
+                    this.showApp();
+                    this.showNotification('Успешный вход!', 'success');
+                } else {
+                    this.showNotification('Неверное имя пользователя или пароль', 'error');
+                }
+            }
+
+            register() {
+                const username = document.getElementById('register-username').value;
+                const password = document.getElementById('register-password').value;
+                const confirm = document.getElementById('register-confirm').value;
+
+                if (!username || !password) {
+                    this.showNotification('Заполните все поля', 'error');
+                    return;
+                }
+
+                if (password !== confirm) {
+                    this.showNotification('Пароли не совпадают', 'error');
+                    return;
+                }
+
+                if (this.db.getUserByUsername(username)) {
+                    this.showNotification('Пользователь с таким именем уже существует', 'error');
+                    return;
+                }
+
+                const userId = 'user-' + Math.random().toString(36).substr(2, 9);
+                const newUser = {
+                    id: userId,
+                    username: username,
+                    password: password,
+                    createdAt: new Date().toISOString()
+                };
+
+                this.db.saveUser(newUser);
+                this.showNotification('Регистрация успешна! Теперь войдите в аккаунт.', 'success');
+                this.showLogin();
+            }
+
+            showApp() {
+                document.getElementById('auth-container').style.display = 'none';
+                document.getElementById('app-container').style.display = 'block';
+                this.updateUserInterface();
+                this.loadFriendsList();
+            }
+
+            updateUserInterface() {
+                document.getElementById('user-display-name').textContent = this.currentUser.username;
+                document.getElementById('user-avatar').textContent = this.currentUser.username.charAt(0);
+                document.getElementById('user-id-display').textContent = '#' + this.currentUser.id.substring(5, 9);
+            }
+
+            loadFriendsList() {
+                const friendsContainer = document.getElementById('friends-container');
+                friendsContainer.innerHTML = '';
+
+                // Категория друзей
+                const friendsCategory = this.createCategory('Друзья', 'add-friend-btn');
+                const userFriends = this.db.getFriends(this.currentUser.id);
+                const realFriends = userFriends.filter(friendId => this.db.getUserById(friendId));
+
+                if (realFriends.length === 0) {
+                    friendsCategory.appendChild(this.createNoItemsMessage('Пока нет друзей'));
+                } else {
+                    realFriends.forEach(friendId => {
+                        const friend = this.db.getUserById(friendId);
+                        friendsCategory.appendChild(this.createFriendElement(friend));
+                    });
+                }
+
+                // Категория групп
+                const groupsCategory = this.createCategory('Группы', 'create-group-btn');
+                const userGroups = this.db.getGroups(this.currentUser.id);
+
+                if (userGroups.length === 0) {
+                    groupsCategory.appendChild(this.createNoItemsMessage('Пока нет групп'));
+                } else {
+                    userGroups.forEach(group => {
+                        groupsCategory.appendChild(this.createGroupElement(group));
+                    });
+                }
+
+                friendsContainer.appendChild(friendsCategory);
+                friendsContainer.appendChild(groupsCategory);
+
+                // Добавляем обработчики для новых кнопок
+                document.getElementById('add-friend-btn').addEventListener('click', () => {
+                    document.getElementById('add-friend-modal').style.display = 'flex';
+                });
+
+                document.getElementById('create-group-btn').addEventListener('click', () => {
+                    this.showCreateGroupModal();
+                });
+            }
+
+            createCategory(title, buttonId) {
+                const category = document.createElement('div');
+                category.className = 'category';
+                
+                const header = document.createElement('div');
+                header.className = 'category-header';
+                header.innerHTML = `
+                    <span>${title}</span>
+                    <button class="add-friend-btn" id="${buttonId}">+</button>
+                `;
+                
+                category.appendChild(header);
+                return category;
+            }
+
+            createNoItemsMessage(text) {
+                const message = document.createElement('div');
+                message.className = 'no-friends';
+                message.textContent = text;
+                return message;
+            }
+
+            createFriendElement(friend) {
+                const element = document.createElement('div');
+                element.className = 'channel';
+                element.setAttribute('data-chat', friend.id);
+                element.innerHTML = `
+                    <span class="hashtag">👤</span>
+                    <span>${friend.username}</span>
+                `;
+                
+                element.addEventListener('click', () => {
+                    document.querySelectorAll('.channel').forEach(c => c.classList.remove('active'));
+                    element.classList.add('active');
+                    this.openChat(friend.id, 'friend');
+                });
+                
+                return element;
+            }
+
+            createGroupElement(group) {
+                const element = document.createElement('div');
+                element.className = 'channel';
+                element.setAttribute('data-chat', group.id);
+                element.innerHTML = `
+                    <span class="hashtag">👥</span>
+                    <span>${group.name}</span>
+                `;
+                
+                element.addEventListener('click', () => {
+                    document.querySelectorAll('.channel').forEach(c => c.classList.remove('active'));
+                    element.classList.add('active');
+                    this.openChat(group.id, 'group');
+                });
+                
+                return element;
+            }
+
+            sendFriendRequest() {
+                const friendId = document.getElementById('friend-id-input').value.trim();
+                
+                if (!friendId) {
+                    this.showNotification('Введите ID пользователя', 'error');
+                    return;
+                }
+
+                if (!this.db.getUserById(friendId)) {
+                    this.showNotification('Пользователь с таким ID не найден', 'error');
+                    return;
+                }
+
+                if (friendId === this.currentUser.id) {
+                    this.showNotification('Нельзя добавить себя в друзья', 'error');
+                    return;
+                }
+
+                if (this.db.getFriends(this.currentUser.id).includes(friendId)) {
+                    this.showNotification('Этот пользователь уже у вас в друзьях', 'error');
+                    return;
+                }
+
+                if (this.db.sendFriendRequest(this.currentUser.id, friendId)) {
+                    this.showNotification('Запрос в друзья отправлен!', 'success');
+                    this.closeModals();
+                    document.getElementById('friend-id-input').value = '';
+                } else {
+                    this.showNotification('Запрос уже отправлен ранее', 'error');
+                }
+            }
+
+            showCreateGroupModal() {
+                const friendsList = document.getElementById('friends-list');
+                friendsList.innerHTML = '';
+
+                const userFriends = this.db.getFriends(this.currentUser.id);
+                const realFriends = userFriends.filter(friendId => this.db.getUserById(friendId));
+
+                if (realFriends.length === 0) {
+                    friendsList.innerHTML = '<div class="no-friends">У вас пока нет друзей</div>';
+                } else {
+                    realFriends.forEach(friendId => {
+                        const friend = this.db.getUserById(friendId);
+                        const friendElement = document.createElement('div');
+                        friendElement.className = 'channel';
+                        friendElement.innerHTML = `
+                            <input type="checkbox" id="friend-${friendId}" value="${friendId}">
+                            <label for="friend-${friendId}">${friend.username}</label>
+                        `;
+                        friendsList.appendChild(friendElement);
+                    });
+                }
+
+                document.getElementById('create-group-modal').style.display = 'flex';
+            }
+
+            createGroup() {
+                const groupName = document.getElementById('group-name-input').value.trim();
+                
+                if (!groupName) {
+                    this.showNotification('Введите название группы', 'error');
+                    return;
+                }
+
+                const selectedFriends = [];
+                document.querySelectorAll('#friends-list input:checked').forEach(checkbox => {
+                    selectedFriends.push(checkbox.value);
+                });
+
+                if (selectedFriends.length === 0) {
+                    this.showNotification('Выберите хотя бы одного участника', 'error');
+                    return;
+                }
+
+                const groupId = 'group-' + Math.random().toString(36).substr(2, 9);
+                const newGroup = {
+                    id: groupId,
+                    name: groupName,
+                    members: [this.currentUser.id, ...selectedFriends],
+                    createdAt: new Date().toISOString()
+                };
+
+                this.db.createGroup(this.currentUser.id, newGroup);
+                this.showNotification('Группа создана!', 'success');
+                this.closeModals();
+                document.getElementById('group-name-input').value = '';
+
+                this.loadFriendsList();
+            }
+
+            openChat(chatId, type) {
+                this.currentChat = { id: chatId, type: type };
+                
+                document.getElementById('message-input-container').style.display = 'block';
+                document.getElementById('call-controls').style.display = 'flex';
+                document.getElementById('members-sidebar').style.display = 'block';
+
+                const messagesContainer = document.getElementById('messages-container');
+                messagesContainer.innerHTML = '';
+
+                if (type === 'friend') {
+                    const friend = this.db.getUserById(chatId);
+                    if (friend) {
+                        document.getElementById('chat-title').textContent = friend.username;
+                        document.getElementById('chat-subtitle').textContent = 'В сети';
+                        document.querySelector('.chat-header-icon').textContent = '👤';
+                        
+                        this.loadChatHistory(chatId);
+                        this.updateMembersSidebar([this.currentUser, friend]);
+                    }
+                } else if (type === 'group') {
+                    const group = this.findGroupById(chatId);
+                    if (group) {
+                        document.getElementById('chat-title').textContent = group.name;
+                        document.getElementById('chat-subtitle').textContent = `${group.members.length} участников`;
+                        document.querySelector('.chat-header-icon').textContent = '👥';
+                        
+                        this.loadChatHistory(chatId);
+                        const groupMembers = group.members.map(memberId => this.db.getUserById(memberId)).filter(Boolean);
+                        this.updateMembersSidebar(groupMembers);
+                    }
+                }
+            }
+
+            findGroupById(groupId) {
+                const allGroups = JSON.parse(localStorage.getItem('discord_groups')) || {};
+                for (const userId in allGroups) {
+                    const userGroups = allGroups[userId];
+                    const group = userGroups.find(g => g.id === groupId);
+                    if (group) return group;
+                }
+                return null;
+            }
+
+            loadChatHistory(chatId) {
+                const messagesContainer = document.getElementById('messages-container');
+                const messages = this.db.getMessages(chatId);
+
+                if (messages.length === 0) {
+                    const welcomeMessage = document.createElement('div');
+                    welcomeMessage.className = 'message';
+                    welcomeMessage.innerHTML = `
+                        <div class="avatar">💬</div>
+                        <div class="message-content">
+                            <div class="message-header">
+                                <span class="username">Система</span>
+                                <span class="timestamp">Только что</span>
+                            </div>
+                            <div class="message-text">Начните общение в этом чате!</div>
+                        </div>
+                    `;
+                    messagesContainer.appendChild(welcomeMessage);
+                } else {
+                    messages.forEach(msg => {
+                        const messageElement = this.createMessageElement(msg);
+                        messagesContainer.appendChild(messageElement);
+                    });
+                }
+
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+
+            createMessageElement(msg) {
+                const messageElement = document.createElement('div');
+                messageElement.className = 'message';
+                
+                const user = this.db.getUserById(msg.userId);
+                const isCurrentUser = msg.userId === this.currentUser.id;
+                
+                messageElement.innerHTML = `
+                    <div class="avatar">${user.username.charAt(0)}</div>
+                    <div class="message-content">
+                        <div class="message-header">
+                            <span class="username">${isCurrentUser ? 'Вы' : user.username}</span>
+                            <span class="timestamp">${this.formatTime(msg.timestamp)}</span>
+                        </div>
+                        <div class="message-text">${msg.text}</div>
+                    </div>
+                `;
+                
+                return messageElement;
+            }
+
+            formatTime(timestamp) {
+                const date = new Date(timestamp);
+                return date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            }
+
+            updateMembersSidebar(members) {
+                const membersList = document.getElementById('members-list');
+                const membersCount = document.getElementById('members-count');
+                
+                membersList.innerHTML = '';
+                membersCount.textContent = members.length;
+
+                members.forEach(member => {
+                    const memberElement = document.createElement('div');
+                    memberElement.className = 'member';
+                    memberElement.innerHTML = `
+                        <div class="member-avatar">${member.username.charAt(0)}</div>
+                        <span class="member-name">${member.id === this.currentUser.id ? 'Вы' : member.username}</span>
+                        <div class="status-indicator online"></div>
+                    `;
+                    membersList.appendChild(memberElement);
+                });
+            }
+
+            sendMessage() {
+                const messageInput = document.getElementById('message-input');
+                const messageText = messageInput.value.trim();
+
+                if (!messageText || !this.currentChat) return;
+
+                const message = {
+                    id: 'msg-' + Math.random().toString(36).substr(2, 9),
+                    userId: this.currentUser.id,
+                    text: messageText,
+                    timestamp: new Date().toISOString(),
+                    chatId: this.currentChat.id
+                };
+
+                this.db.saveMessage(this.currentChat.id, message);
+                
+                const messagesContainer = document.getElementById('messages-container');
+                const messageElement = this.createMessageElement(message);
+                messagesContainer.appendChild(messageElement);
+                
+                messageInput.value = '';
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+                // Симуляция ответа для демонстрации
+                if (this.currentChat.type === 'friend') {
+                    setTimeout(() => {
+                        this.simulateReply();
+                    }, 1000 + Math.random() * 2000);
+                }
+            }
+
+            simulateReply() {
+                if (!this.currentChat || this.currentChat.type !== 'friend') return;
+
+                const friend = this.db.getUserById(this.currentChat.id);
+                if (!friend) return;
+
+                const replies = [
+                    'Привет! Как дела?',
+                    'Интересно...',
+                    'Согласен с тобой!',
+                    'Давай обсудим это позже',
+                    'Хорошая идея!',
+                    'Я тоже так думаю',
+                    'Спасибо за информацию!',
+                    'Отличные новости!'
+                ];
+
+                const randomReply = replies[Math.floor(Math.random() * replies.length)];
+                
+                const message = {
+                    id: 'msg-' + Math.random().toString(36).substr(2, 9),
+                    userId: this.currentChat.id,
+                    text: randomReply,
+                    timestamp: new Date().toISOString(),
+                    chatId: this.currentChat.id
+                };
+
+                this.db.saveMessage(this.currentChat.id, message);
+                
+                const messagesContainer = document.getElementById('messages-container');
+                const messageElement = this.createMessageElement(message);
+                messagesContainer.appendChild(messageElement);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+
+            // Функции звонков
+            async startVoiceCall() {
+                try {
+                    this.localStream = await navigator.mediaDevices.getUserMedia({ 
+                        audio: true, 
+                        video: false 
+                    });
+                    this.showNotification('Голосовой звонок начат!', 'success');
+                    // В реальном приложении здесь была бы установка WebRTC соединения
+                } catch (error) {
+                    console.error('Ошибка доступа к микрофону:', error);
+                    this.showNotification('Не удалось получить доступ к микрофону', 'error');
+                }
+            }
+
+            async startVideoCall() {
+                try {
+                    this.localStream = await navigator.mediaDevices.getUserMedia({ 
+                        audio: true, 
+                        video: true 
+                    });
+                    document.getElementById('local-video').srcObject = this.localStream;
+                    document.getElementById('video-container').style.display = 'block';
+                    this.showNotification('Видеозвонок начат!', 'success');
+                    // В реальном приложении здесь была бы установка WebRTC соединения
+                } catch (error) {
+                    console.error('Ошибка доступа к камере:', error);
+                    this.showNotification('Не удалось получить доступ к камере', 'error');
+                }
+            }
+
+            endCall() {
+                if (this.localStream) {
+                    this.localStream.getTracks().forEach(track => track.stop());
+                    this.localStream = null;
+                }
+                
+                document.getElementById('video-container').style.display = 'none';
+                document.getElementById('local-video').srcObject = null;
+                document.getElementById('remote-video').srcObject = null;
+                this.showNotification('Звонок завершен', 'info');
+            }
+
+            // Вспомогательные функции
+            showUserID() {
+                document.getElementById('user-id-full').textContent = this.currentUser.id;
+                document.getElementById('view-id-modal').style.display = 'flex';
+            }
+
+            copyUserID() {
+                const idText = document.getElementById('user-id-full').textContent;
+                navigator.clipboard.writeText(idText).then(() => {
+                    const copyBtn = document.getElementById('copy-id-btn');
+                    const originalText = copyBtn.textContent;
+                    copyBtn.textContent = 'Скопировано!';
+                    setTimeout(() => {
+                        copyBtn.textContent = originalText;
+                    }, 2000);
+                }).catch(err => {
+                    console.error('Ошибка копирования: ', err);
+                    this.showNotification('Не удалось скопировать ID', 'error');
+                });
+            }
+
+            closeModals() {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.style.display = 'none';
+                });
+            }
+
+            showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                notification.textContent = message;
+                notification.style.background = type === 'error' ? '#ed4245' : 
+                                              type === 'success' ? '#3ba55c' : '#5865f2';
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 3000);
+            }
+
+            updateInterface() {
+                // Обновление статусов онлайн и проверка новых сообщений
+                // В реальном приложении здесь были бы WebSocket соединения
+            }
+        }
+
+        // Инициализация приложения
+        document.addEventListener('DOMContentLoaded', function() {
+            window.discordApp = new DiscordApp();
+            
+            // Добавляем тестовых пользователей для демонстрации
+            const db = new DiscordDatabase();
+            if (Object.keys(db.getUsers()).length === 0) {
+                const testUsers = [
+                    { id: 'user-alex', username: 'Алексей', password: '123' },
+                    { id: 'user-maria', username: 'Мария', password: '123' },
+                    { id: 'user-dmitry', username: 'Дмитрий', password: '123' }
+                ];
+                
+                testUsers.forEach(user => {
+                    db.saveUser({
+                        ...user,
+                        createdAt: new Date().toISOString()
+                    });
+                });
+                
+                // Добавляем тестовые связи друзей
+                db.addFriend('user-alex', 'user-maria');
+                db.addFriend('user-alex', 'user-dmitry');
+                
+                // Создаем тестовую группу
+                db.createGroup('user-alex', {
+                    id: 'group-work',
+                    name: 'Рабочий чат',
+                    members: ['user-alex', 'user-maria', 'user-dmitry'],
+                    createdAt: new Date().toISOString()
+                });
+                
+                // Добавляем тестовые сообщения
+                const testMessages = [
+                    { userId: 'user-alex', text: 'Привет всем!', timestamp: new Date(Date.now() - 3600000).toISOString() },
+                    { userId: 'user-maria', text: 'Привет! Как дела?', timestamp: new Date(Date.now() - 3500000).toISOString() },
+                    { userId: 'user-dmitry', text: 'Всем привет!', timestamp: new Date(Date.now() - 3400000).toISOString() }
+                ];
+                
+                testMessages.forEach(msg => {
+                    db.saveMessage('group-work', {
+                        ...msg,
+                        id: 'msg-' + Math.random().toString(36).substr(2, 9),
+                        chatId: 'group-work'
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+</html>
